@@ -104,7 +104,7 @@ export function demoCodeOn(o: number): string | null {
     const i = itchy ? Math.min(3, 1 + (r() < 0.45 ? 1 : 0) + (winter && r() < 0.35 ? 1 : 0)) : 0;
 
     let f = Math.floor(r() * r() * 3) + (b ? 1 : 0) + (recentStress ? 1 : 0) + (i >= 2 ? 1 : 0);
-    f = Math.min(4, f);
+    f = Math.min(3, f); // Great, Good, Meh, Rough
     code = `${f}${b ? 1 : 0}${i}${today.travel ? 1 : 0}`;
   }
   codeCache.set(o, code);

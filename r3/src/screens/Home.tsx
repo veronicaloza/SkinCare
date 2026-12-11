@@ -79,7 +79,7 @@ export default function Home() {
             <Trend label="Skin overall" value={thisW.avg != null ? feelWord(thisW.avg) : '—'}
               change={skinTrend} good={skinDelta > 0.25 ? true : skinDelta < -0.25 ? false : null}
               dir={skinDelta > 0.25 ? 'up' : skinDelta < -0.25 ? 'down' : 'same'}
-              icon={<Dot r={thisW.avg != null ? CORES[Math.round(thisW.avg)] : CORES[2]} />} />
+              icon={<Dot r={thisW.avg != null ? CORES[Math.round(thisW.avg)] : CORES[1]} />} />
             <Trend label="Breakout days" value={String(thisW.breakouts)} {...countChange(thisW.breakouts, lastW.breakouts)}
               icon={<Ring color={COLORS.break} />} />
             <Trend label="Itchy or dry days" value={String(thisW.itchy)} {...countChange(thisW.itchy, lastW.itchy)}
@@ -248,7 +248,7 @@ const Progress = ({ value, max, color = '#000' }: { value: number; max: number; 
 
 /** The mark of the glyph layer an insight is about, drawn in the card's text colour. */
 function layerViz(layer: Layer, color: string) {
-  if (layer === 'core') return <Dot r={CORES[2] + 1.5} size={40} color={color} />;
+  if (layer === 'core') return <Dot r={CORES[2]} size={40} color={color} />;
   if (layer === 'break') return <Ring color={color} size={40} w={2} />;
   if (layer === 'itch') return <Ring color={color} dash="2.6 1.8" size={40} w={2.2} />;
   return <Ring color={color} dash="0.01 3.2" size={40} w={2.4} />;

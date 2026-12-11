@@ -61,7 +61,7 @@ const ALL_WEEK = [true, true, true, true, true, true, true];
 
 export const DEFAULT_REMINDERS: Reminder[] = [
   { moment: 'MORNING', what: 'How my skin feels', title: 'Morning check-in?', body: 'How does your skin feel today? It takes 20 seconds.', on: true, days: ALL_WEEK, time: '08:00', weekendTime: '10:00' },
-  { moment: 'MIDDAY', what: 'What I ate & drank', title: 'Lunch check', body: 'Coffee count and food so far?', on: false, days: ALL_WEEK, time: '13:30', weekendTime: null },
+  { moment: 'MIDDAY', what: 'What I ate & drank', title: 'Lunch check', body: 'Caffeine and food so far?', on: false, days: ALL_WEEK, time: '13:30', weekendTime: null },
   { moment: 'NIGHT', what: 'Skincare routine', title: 'Night routine done?', body: 'Tick it off before bed.', on: true, days: ALL_WEEK, time: '22:00', weekendTime: null },
 ];
 
@@ -93,7 +93,7 @@ const Ctx = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [loggedAt, setLoggedAt] = useState<string | null>(null);
-  const [entry, setEntryS] = useState<Entry>({ feel: 2, marks: { itch: true }, itchLevel: 1, travel: false });
+  const [entry, setEntryS] = useState<Entry>({ feel: 1, marks: { itch: true }, itchLevel: 1, travel: false });
   const [food, setFoodS] = useState<Food>({
     coffee: 2, water: 5, foods: { 'Oat milk': true, Sweets: true }, vit: true, vits: { Zinc: true, 'Vitamin D': true },
   });

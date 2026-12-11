@@ -67,11 +67,6 @@ export default function Travel() {
           <span className="eyebrow">What’s different there</span>
           <ChipToggles options={DIFFS} on={diffs} onToggle={(d) => setDiffs((s) => toggleKey(s, d))} />
         </div>
-
-        <div className="col" style={{ background: '#000', color: '#fff', borderRadius: 20, padding: 14, gap: 4 }}>
-          <span className="eyebrow">From your past trips</span>
-          <span style={{ fontSize: 15, lineHeight: '21px' }}>Dry places and flights over 3 hours made you itchy within 2 days. Pack the barrier cream.</span>
-        </div>
       </div>
 
       <div className="row" style={{ gap: 8 }}>

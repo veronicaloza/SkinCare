@@ -4,7 +4,7 @@ import Glyph from '../components/Glyph';
 import { Close } from '../components/Icons';
 import { noteUnderline } from '../components/ui';
 import { average, MonthGlyph } from '../components/MonthlyAverages';
-import { CORES, FEELS, ITCH, parseCode, type DayCode } from '../glyph';
+import { CORES, FEEL_MAX, FEELS, ITCH, parseCode, type DayCode } from '../glyph';
 import { MONTHS, NOW, offsetOf } from '../history';
 import { useCodeAt, useDays } from '../store';
 import { monthRecap, type Recap } from '../wrapped';
@@ -142,7 +142,7 @@ function buildSlides(r: Recap, prev: Recap | null, avg: ReturnType<typeof averag
       <Title>{r.avgFeel == null ? 'Nothing logged yet' : <>Your skin was mostly <b style={{ fontWeight: 600 }}>{word(r.avgFeel)}</b>.</>}</Title>
       <div style={{ alignSelf: 'center', margin: '8px 0' }}><MonthGlyph a={avg} size={180} /></div>
       {r.avgFeel != null && recent.length > 1 && (
-        <Compare title="Average skin" rows={recent} value={(x) => (x.avgFeel == null ? null : 4 - x.avgFeel)} max={4}
+        <Compare title="Average skin" rows={recent} value={(x) => (x.avgFeel == null ? null : FEEL_MAX - x.avgFeel)} max={FEEL_MAX}
           show={(x) => (x.avgFeel == null ? '—' : FEELS[Math.round(x.avgFeel)])} current={r}
           note={diffNote(recent, r, (x) => (x.avgFeel == null ? null : -Math.round(x.avgFeel)), 'Better skin', 'Rougher skin', 0.5)} />
       )}
@@ -220,7 +220,7 @@ function buildSlides(r: Recap, prev: Recap | null, avg: ReturnType<typeof averag
       <div className="col" style={{ gap: 12 }}>
         <Line><b>{r.nightsDone} of {r.nightsLogged}</b> nights with your full routine</Line>
         <Line><b>{plural(r.dairyDays, 'day')}</b> with dairy</Line>
-        <Line><b>{r.avgCoffee.toFixed(1)}</b> coffees a day on average</Line>
+        <Line><b>{r.avgCoffee.toFixed(1)}</b> caffeinated drinks a day on average</Line>
         {r.stressDays > 0 && <Line><b>{plural(r.stressDays, 'stressful day')}</b> noted</Line>}
       </div>
       <Compare title="Nights with your full routine" rows={recent} current={r} value={share((x) => x.nightsDone)} max={1} show={pct(share((x) => x.nightsDone))}

@@ -41,7 +41,7 @@ export default function Food() {
 
       <div className="scroll">
         <div className="grid2" style={{ gap: 8 }}>
-          {counter('coffee', 'Coffee', 'cups today')}
+          {counter('coffee', 'Caffeine', 'drinks today')}
           {counter('water', 'Water', 'glasses today')}
         </div>
 

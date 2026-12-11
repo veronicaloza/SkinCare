@@ -38,7 +38,7 @@ export default function Calendar() {
   /** Swallow the click that follows a drag so it doesn't open a day. */
   const justSelected = useRef(false);
   const selecting = anchor != null;
-  const [feel, setFeel] = useState(2);
+  const [feel, setFeel] = useState(1);
   const [marks, setMarks] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState('');
 
@@ -161,7 +161,7 @@ export default function Calendar() {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const stopSelecting = () => { setAnchor(null); setEnd(null); setFeel(2); setMarks({}); };
+  const stopSelecting = () => { setAnchor(null); setEnd(null); setFeel(1); setMarks({}); };
 
   const openDay = (y: number, m: number, d: number) => {
     if (justSelected.current) { justSelected.current = false; return; }
@@ -276,7 +276,7 @@ export default function Calendar() {
               <span className="small muted">{count} {count === 1 ? 'day' : 'days'} · how did your skin feel?</span>
             </span>
           </div>
-          <div role="radiogroup" aria-label="How your skin felt" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 6 }}>
+          <div role="radiogroup" aria-label="How your skin felt" style={{ display: 'grid', gridTemplateColumns: `repeat(${FEELS.length}, minmax(0, 1fr))`, gap: 6 }}>
             {FEELS.map((l, k) => (
               <button key={l} type="button" role="radio" aria-checked={feel === k} onClick={() => setFeel(k)}
                 style={{ height: 56, padding: 0, borderRadius: 14, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, fontSize: 12, fontWeight: 500, border: '1.5px solid #000', background: feel === k ? '#000' : '#fff', color: feel === k ? '#fff' : '#000' }}>

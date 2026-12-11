@@ -10,11 +10,14 @@ export const COLORS = {
   travel: '#7A9A1E', // leaf green · travel (deepened from #E0F398 so the dotted ring shows on white: 3.25:1)
 };
 
-export const FEELS = ['Great', 'Good', 'Okay', 'Meh', 'Rough'];
+/** How skin feels: four steps, 0 (Great) … 3 (Rough). */
+export const FEELS = ['Great', 'Good', 'Meh', 'Rough'];
+/** Highest feel index (Rough). */
+export const FEEL_MAX = FEELS.length - 1;
 /** Itch has three levels (1–3); the dashed ring gets thicker with each. */
 export const ITCH = ['Mild', 'Medium', 'Severe'];
 export const ITCH_W = [1.2, 2.0, 2.8];
-export const CORES = [1.6, 3.6, 6, 8.4, 11];
+export const CORES = [1.6, 4.6, 7.8, 11];
 
 export interface DayCode {
   /** 0 Great … 4 Rough */
@@ -27,7 +30,7 @@ export interface DayCode {
 
 /** Parse a 4-char code like "3021" (feel, breakouts, itch, travel). */
 export function parseCode(code: string): DayCode {
-  return { f: +code[0], b: code[1] === '1', i: Math.min(3, +code[2]), t: code[3] === '1' };
+  return { f: Math.min(FEEL_MAX, +code[0]), b: code[1] === '1', i: Math.min(3, +code[2]), t: code[3] === '1' };
 }
 
 /** "Meh skin · breakouts · severe itch · travelling" */

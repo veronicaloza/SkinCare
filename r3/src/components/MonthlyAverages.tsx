@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Glyph from './Glyph';
-import { CORES, FEELS, parseCode } from '../glyph';
+import { CORES, FEEL_MAX, FEELS, parseCode } from '../glyph';
 import { daysIn, isFuture, MONTHS, NOW } from '../history';
 import { useCodeAt } from '../store';
 
@@ -15,7 +15,7 @@ export interface MonthAverage {
   logged: number;
   /** Days in the month so far (all days for past months). */
   days: number;
-  /** Average feel 0 (Great) … 4 (Rough), or null with nothing logged. */
+  /** Average feel 0 (Great) … 3 (Rough), or null with nothing logged. */
   feel: number | null;
   breakoutDays: number;
   itchyDays: number;
@@ -43,9 +43,9 @@ export function average(codeAt: ReturnType<typeof useCodeAt>, y: number, m: numb
   };
 }
 
-/** Centre radius for an average feel, between the five fixed sizes. */
+/** Centre radius for an average feel, between the four fixed sizes. */
 export function coreR(feel: number) {
-  const lo = Math.floor(feel), hi = Math.min(4, lo + 1), t = feel - lo;
+  const lo = Math.floor(feel), hi = Math.min(FEEL_MAX, lo + 1), t = feel - lo;
   return CORES[lo] + (CORES[hi] - CORES[lo]) * t;
 }
 

@@ -31,14 +31,14 @@ export default function Day() {
     cells.push(['Skin', skin]);
     if (isToday) {
       const foods = Object.keys(food.foods).filter((x) => food.foods[x]);
-      cells.push(['Food & drink', [food.coffee ? `Coffee ×${food.coffee}` : null, foods[0]?.toLowerCase()].filter(Boolean).join(' · ') || 'Nothing logged']);
+      cells.push(['Food & drink', [food.coffee ? `Caffeine ×${food.coffee}` : null, foods[0]?.toLowerCase()].filter(Boolean).join(' · ') || 'Nothing logged']);
       const amDone = ROUTINES[0].every((_, k) => routine.done[0][k]);
       const pmDone = ROUTINES[1].every((_, k) => routine.done[1][k]);
       cells.push(['Skincare', routine.skipped ? 'Skipped today' : amDone && pmDone ? 'AM + PM routine done' : amDone ? 'AM routine done' : pmDone ? 'PM routine done'
         : `${Object.values(routine.done[0]).filter(Boolean).length} of ${ROUTINES[0].length} AM steps`]);
     } else {
       const ate = [f.dairy ? 'dairy' : null, f.sweets ? 'sweets' : null].filter(Boolean).join(', ');
-      cells.push(['Food & drink', [f.coffee ? `Coffee ×${f.coffee}` : null, ate].filter(Boolean).join(' · ') || 'Nothing noted']);
+      cells.push(['Food & drink', [f.coffee ? `Caffeine ×${f.coffee}` : null, ate].filter(Boolean).join(' · ') || 'Nothing noted']);
       cells.push(['Skincare', f.nightRoutine ? 'Night routine done' : 'Skipped night routine']);
     }
     if (o >= PRODUCT_DAY1) cells.push([`New product · day ${o - PRODUCT_DAY1 + 1}`, PRODUCT_NAME, true]);

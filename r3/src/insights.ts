@@ -5,7 +5,7 @@
  *  big enough. The history is built by re-running every check once a week from the start of the
  *  logs: the first week a pattern passes is when it was "recorded". */
 import { useMemo } from 'react';
-import { FEELS } from './glyph';
+import { FEEL_MAX, FEELS } from './glyph';
 import { daysIn, FIRST, fromOrd, MONTHS, ord, PRODUCT_DAY1, PRODUCT_NAME, TODAY } from './history';
 import { useDays, useStore, type LoggedDay } from './store';
 
@@ -35,7 +35,7 @@ export interface RecordedInsight extends Insight {
 /** Minimum logged days in each group before a pattern is reported. */
 const MIN = 25;
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-const feelWord = (avg: number) => FEELS[Math.max(0, Math.min(4, Math.round(avg)))].toLowerCase();
+const feelWord = (avg: number) => FEELS[Math.max(0, Math.min(FEEL_MAX, Math.round(avg)))].toLowerCase();
 
 /** All days from the first log to `end`, indexed by day number − FIRST. */
 type Days = LoggedDay[];
@@ -229,7 +229,7 @@ function monthRecaps(D: Days): RecordedInsight[] {
     if (cur == null || prev.length < 2) continue;
     const base = prev.reduce((a, b) => a + b, 0) / prev.length;
     const diff = base - cur; // positive = better (lower feel is better)
-    // Only when the difference is big enough to change how it reads (e.g. "good" → "okay").
+    // Only when the difference is big enough to change how it reads (e.g. "good" → "meh").
     if (Math.abs(diff) < 0.3 || feelWord(cur) === feelWord(base)) continue;
     const end = ord(y, m, daysIn(y, m));
     out.push({ id: `month-${i}`, tag: 'Month', layer: 'core', to: '/calendar',

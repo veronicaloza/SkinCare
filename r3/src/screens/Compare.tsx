@@ -6,9 +6,9 @@ import { codeOfEntry, useStore } from '../store';
 
 /** Days to compare today against: label, short date, that day's glyph code, deltas, note. */
 const PICKS = [
-  { label: 'Before new cleanser · 30 Oct', short: 'Fri 30 Oct', code: '4121', d: [['Skin', 'Rough → Okay'], ['Breakout days', '7 → 2'], ['Itch', '3 → 2']], note: 'Since you started the new cleanser on 28 Oct, breakout days dropped from 7 to 2 in three weeks.' },
-  { label: 'Start of trip · 10 Nov', short: 'Tue 10 Nov', code: '1001', d: [['Skin', 'Good → Okay'], ['Breakout days', '1 → 2'], ['Itch', '0 → 2']], note: 'Itch came back after the trip. That matches your flight pattern.' },
-  { label: 'Best day · 4 Nov', short: 'Wed 4 Nov', code: '0000', d: [['Skin', 'Great → Okay'], ['Breakout days', '0 → 2'], ['Itch', '0 → 2']], note: 'Your best day this month. You slept 8 hours and skipped dairy the day before.' },
+  { label: 'Before new cleanser · 30 Oct', short: 'Fri 30 Oct', code: '3121', d: [['Skin', 'Rough → Meh'], ['Breakout days', '7 → 2'], ['Itch', '3 → 2']], note: 'Since you started the new cleanser on 28 Oct, breakout days dropped from 7 to 2 in three weeks.' },
+  { label: 'Start of trip · 10 Nov', short: 'Tue 10 Nov', code: '1001', d: [['Skin', 'Good → Meh'], ['Breakout days', '1 → 2'], ['Itch', '0 → 2']], note: 'Itch came back after the trip. That matches your flight pattern.' },
+  { label: 'Best day · 4 Nov', short: 'Wed 4 Nov', code: '0000', d: [['Skin', 'Great → Meh'], ['Breakout days', '0 → 2'], ['Itch', '0 → 2']], note: 'Your best day this month. You slept 8 hours and skipped dairy the day before.' },
 ];
 
 export default function Compare() {
