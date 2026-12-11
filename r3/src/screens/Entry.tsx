@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Glyph from '../components/Glyph';
 import { Back, Bottle, Cup, Note, Plane } from '../components/Icons';
 import { CORES, FEELS, ITCH, parseCode } from '../glyph';
 import { noteUnderline, PageHeader, Segmented } from '../components/ui';
-import { NOW } from '../history';
-import { ROUTINES, useCodeAt, useStore } from '../store';
+import { fromOrd, NOW, TODAY } from '../history';
+import { codeOfEntry, ROUTINES, useCodeAt, useStore, type Entry as DayEntry } from '../store';
 
 const MARKS: [string, string, string][] = [
   ['spots', 'New spots', '#8D7AE7'], ['itch', 'Itchy or dry', '#FF99DD'], ['red', 'Red', '#000'], ['oily', 'Oily', '#000'],
@@ -18,10 +18,29 @@ const MORE = [
   { to: '/notes', label: 'Note', Icon: Note },
 ];
 
+/** A logged glyph code turned back into answers. */
+function entryFromCode(code: string | null): DayEntry {
+  if (!code) return { feel: 1, marks: {}, itchLevel: 1, travel: false };
+  const c = parseCode(code);
+  return { feel: c.f, marks: c.b || c.i ? { spots: c.b, itch: c.i > 0 } : { none: true }, itchLevel: c.i || 1, travel: c.t };
+}
+
+/** Log today, or with ?o=<day number> change the answers for a past day. */
 export default function Entry() {
-  const { entry, setEntry, saveToday, food, routine, trip, notes } = useStore();
+  const store = useStore();
+  const { saveToday, food, routine, trip, logDays } = store;
   const codeAt = useCodeAt();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+
+  // Which day: today unless a past day was asked for
+  const asked = Number(params.get('o'));
+  const past = params.has('o') && asked < TODAY ? asked : null;
+  const day = fromOrd(past ?? TODAY);
+  const [draft, setDraft] = useState<DayEntry>(() => entryFromCode(past == null ? null : codeAt(day.y, day.m, day.d)));
+  const entry = past == null ? store.entry : draft;
+  const setEntry = past == null ? store.setEntry : (e: Partial<DayEntry>) => setDraft((s) => ({ ...s, ...e }));
+  const notes = past == null ? store.notes : [];
   const { feel, marks } = entry;
   // "Anything new?" Yes shows the options; No logs nothing new and hides them.
   const anyMark = MARKS.some(([id]) => marks[id]);
@@ -30,8 +49,8 @@ export default function Entry() {
   const answerYes = () => { setYesOpen(true); if (marks.none) setEntry({ marks: {} }); };
   const answerNo = () => { setYesOpen(false); setEntry({ marks: { none: true } }); };
 
-  // "Same as yesterday": copy yesterday's skin answers in one tap.
-  const yd = new Date(NOW.y, NOW.m, NOW.d - 1);
+  // "Same as yesterday": copy the day before's skin answers in one tap.
+  const yd = new Date(day.y, day.m, day.d - 1);
   const ydCode = codeAt(yd.getFullYear(), yd.getMonth(), yd.getDate());
   const sameAsYesterday = () => {
     if (!ydCode) return;
@@ -59,13 +78,22 @@ export default function Entry() {
     setEntry({ marks: n });
   };
 
-  // Same date format as Home ("Thursday, 19 Nov"); the demo data is pinned to NOW.
-  const date = new Date(NOW.y, NOW.m, NOW.d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short' }).replace(/^(\w+)/, '$1,');
-  const label = `Today’s glyph: ${FEELS[feel].toLowerCase()}${marks.spots ? ', new spots' : ''}${marks.itch ? `, ${ITCH[entry.itchLevel - 1].toLowerCase()} itch` : ''}${entry.travel ? ', travelling' : ''}${notes.length ? ', note added' : ''}`;
+  // Same date format as Home ("Thursday, 19 Nov"); past days in another year also show the year.
+  const date = new Date(day.y, day.m, day.d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'short', year: day.y === NOW.y ? undefined : 'numeric' }).replace(/^(\w+),?/, '$1,');
+  const save = () => {
+    if (past == null) { saveToday(); navigate('/'); return; }
+    logDays({ [`${day.y}-${day.m}-${day.d}`]: codeOfEntry(entry) });
+    navigate(`/day?o=${past}`, { replace: true });
+  };
+  const label = `${past == null ? 'Today’s' : 'This day’s'} glyph: ${FEELS[feel].toLowerCase()}${marks.spots ? ', new spots' : ''}${marks.itch ? `, ${ITCH[entry.itchLevel - 1].toLowerCase()} itch` : ''}${entry.travel ? ', travelling' : ''}${notes.length ? ', note added' : ''}`;
 
   return (
     <main className="screen">
-      <PageHeader left={<Link to="/" className="iconbtn" aria-label="Back to home"><Back /></Link>} title="Today’s glyph" subtitle={<span style={noteUnderline(notes.length > 0)}>{date}</span>} />
+      <PageHeader
+        left={past == null
+          ? <Link to="/" className="iconbtn" aria-label="Back to home"><Back /></Link>
+          : <Link to={`/day?o=${past}`} replace className="iconbtn" aria-label="Back without saving"><Back /></Link>}
+        title={past == null ? 'Today’s glyph' : 'Edit this day'} subtitle={<span style={noteUnderline(notes.length > 0)}>{date}</span>} />
 
       {/* The questions scroll if they outgrow the screen; Log stays full size at the bottom */}
       <div className="scroll no-bar">
@@ -80,7 +108,7 @@ export default function Entry() {
       </div>
 
       <div className="col" style={{ gap: 10 }}>
-        <h1 className="h-q">How does your skin feel today?</h1>
+        <h1 className="h-q">{past == null ? 'How does your skin feel today?' : 'How did your skin feel?'}</h1>
         <div role="radiogroup" aria-label="How your skin feels" style={{ display: 'grid', gridTemplateColumns: `repeat(${FEELS.length}, minmax(0, 1fr))`, gap: 6 }}>
           {FEELS.map((l, k) => {
             const on = feel === k;
@@ -125,7 +153,8 @@ export default function Entry() {
         )}
       </div>
 
-      <div className="col" style={{ gap: 8 }}>
+      {/* Food, skincare, travel and notes are about today, so they're only offered there */}
+      {past == null && <div className="col" style={{ gap: 8 }}>
         <span className="eyebrow">Add more (optional)</span>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 6 }}>
           {MORE.map(({ to, label: l, Icon }) => (
@@ -135,10 +164,10 @@ export default function Entry() {
             </Link>
           ))}
         </div>
-      </div>
+      </div>}
 
       </div>
-      <button type="button" className="cta" style={{ flexShrink: 0 }} onClick={() => { saveToday(); navigate('/'); }}>Log</button>
+      <button type="button" className="cta" style={{ flexShrink: 0 }} onClick={save}>{past == null ? 'Log' : 'Save changes'}</button>
     </main>
   );
 }

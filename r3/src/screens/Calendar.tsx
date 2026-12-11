@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPoi
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Glyph from '../components/Glyph';
 import Nav from '../components/Nav';
-import { noteUnderline } from '../components/ui';
+import { noteUnderline, PillMenu } from '../components/ui';
 import { CORES, FEELS, parseCode, summary } from '../glyph';
 import { daysIn, isFuture, MONTHS, NOW, offsetOf, pastCode } from '../history';
 import { codeOfEntry, useNoteOn, useStore } from '../store';
@@ -192,16 +192,7 @@ export default function Calendar() {
         <h1 className="h-title" aria-live="polite" style={{ whiteSpace: 'nowrap' }}>
           {MONTHS[view.m]} {view.y}
         </h1>
-        <span style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
-            <select aria-label="Year" value={view.y} onChange={(e) => { const y = +e.target.value; scrollTo(y, y === NOW.y ? NOW.m : 0, false); }}
-              style={{ appearance: 'none', WebkitAppearance: 'none', height: 40, padding: '0 40px 0 16px', borderRadius: 999, border: '1.5px solid #000', background: '#fff', color: '#000', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
-              {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-            </select>
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
-              style={{ position: 'absolute', right: 16, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}>
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-        </span>
+        <PillMenu label="Year" value={view.y} options={YEARS} onChange={(y) => scrollTo(y, y === NOW.y ? NOW.m : 0, false)} />
       </div>
 
       <div ref={scroller} onScroll={onScroll} onPointerDown={onPointerDown} onContextMenu={(e) => e.preventDefault()} className="no-bar"

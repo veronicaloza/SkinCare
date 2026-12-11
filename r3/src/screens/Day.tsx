@@ -55,7 +55,7 @@ export default function Day() {
         left={<button type="button" className="iconbtn" aria-label="Back" onClick={back}><Back /></button>}
         title={log ? `${FEELS[log.f]} skin` : 'Not logged'}
         subtitle={<span style={noteUnderline(notes.length > 0)}>{dateText}</span>}
-        right={isToday ? <Link to="/entry" className="iconbtn solid" aria-label="Edit this entry"><Pencil /></Link> : undefined} />
+        right={<Link to={isToday ? '/entry' : `/entry?o=${o}`} className="iconbtn solid" aria-label={log ? 'Edit this day’s answers' : 'Log this day'}><Pencil /></Link>} />
 
       <div className="no-bar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14, margin: '0 -24px', padding: '0 24px' }}>
         <div className="row" style={{ justifyContent: 'center', padding: '6px 0', flexShrink: 0 }}>

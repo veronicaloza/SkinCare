@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Back } from './Icons';
 import { COLORS } from '../glyph';
@@ -88,3 +88,59 @@ export function PageHeader({ left, title, subtitle, right }: { left?: ReactNode;
 /** A day with a note has its date underlined in blue. One style everywhere. */
 export const noteUnderline = (on: boolean): CSSProperties =>
   on ? { textDecoration: 'underline', textDecorationColor: COLORS.note, textDecorationThickness: 2, textUnderlineOffset: 3 } : {};
+
+/** A compact pick-one menu in the app's style (pill button, rounded panel, black pill for the chosen item),
+ *  in place of the browser's own dropdown. Keyboard: arrows move, Enter picks, Escape closes. */
+export function PillMenu<T extends string | number>({ label, value, options, onChange }: {
+  label: string; value: T; options: readonly T[]; onChange: (v: T) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [focus, setFocus] = useState(0);
+  const wrap = useRef<HTMLSpanElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setFocus(Math.max(0, options.indexOf(value)));
+    list.current?.focus();
+    const away = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = (v: T) => { onChange(v); setOpen(false); };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setFocus((k) => Math.min(options.length - 1, k + 1)); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setFocus((k) => Math.max(0, k - 1)); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(options[focus]); }
+    else if (e.key === 'Escape' || e.key === 'Tab') setOpen(false);
+  };
+
+  return (
+    <span ref={wrap} style={{ position: 'relative', display: 'inline-flex', flexShrink: 0 }}>
+      <button type="button" aria-label={`${label}: ${value}`} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((o) => !o)}
+        style={{ height: 40, padding: '0 14px 0 16px', borderRadius: 999, border: '1.5px solid #000', background: open ? '#000' : '#fff', color: open ? '#fff' : '#000', fontSize: 15, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
+        {value}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+          style={{ transform: open ? 'rotate(180deg)' : undefined, transition: 'transform 0.15s' }}>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <ul ref={list} role="listbox" aria-label={label} tabIndex={-1} onKeyDown={onKey} aria-activedescendant={`${label}-opt-${focus}`}
+          style={{ position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 20, minWidth: '100%', margin: 0, padding: 4, listStyle: 'none', background: '#fff', border: '1.5px solid #000', borderRadius: 20, boxShadow: '0 8px 24px rgba(0,0,0,0.12)', outline: 'none', display: 'flex', flexDirection: 'column', gap: 2 }}>
+          {options.map((o, k) => {
+            const on = o === value;
+            return (
+              <li key={String(o)} id={`${label}-opt-${k}`} role="option" aria-selected={on} onClick={() => pick(o)} onPointerEnter={() => setFocus(k)}
+                style={{ height: 36, padding: '0 14px', borderRadius: 999, display: 'flex', alignItems: 'center', fontSize: 15, fontWeight: on ? 600 : 500, cursor: 'pointer',
+                  background: on ? '#000' : k === focus ? '#f0f0f0' : 'transparent', color: on ? '#fff' : '#000' }}>
+                {o}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </span>
+  );
+}

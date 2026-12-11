@@ -3,7 +3,7 @@ import { demoCodeOn, demoNotesOn, factorsOn, NOW, ord, pastCode, TODAY, type Day
 import { parseCode, type DayCode } from './glyph';
 
 export interface Entry {
-  /** 0 Great … 4 Rough */
+  /** 0 Great … 3 Rough */
   feel: number;
   /** spots | itch | red | oily | none */
   marks: Record<string, boolean>;
