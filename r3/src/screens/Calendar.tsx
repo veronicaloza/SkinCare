@@ -7,10 +7,13 @@ import { CORES, FEELS, parseCode, summary } from '../glyph';
 import { daysIn, isFuture, MONTHS, NOW, offsetOf, pastCode } from '../history';
 import { codeOfEntry, useNoteOn, useStore } from '../store';
 
-const YEARS = [2024, 2025, 2026, 2027];
+/** Months run from January 2024 to two months after this one; nothing further ahead to scroll to. */
+const FIRST_I = 2024 * 12;
+const LAST_I = NOW.y * 12 + NOW.m + 2;
+const YEARS = Array.from({ length: Math.floor(LAST_I / 12) - 2024 + 1 }, (_, k) => 2024 + k);
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-/** Every month shown, oldest first: Jan of the first year to Dec of the last. */
-const ALL = YEARS.flatMap((y) => MONTHS.map((_, m) => ({ y, m })));
+/** Every month shown, oldest first. */
+const ALL = Array.from({ length: LAST_I - FIRST_I + 1 }, (_, k) => ({ y: Math.floor((FIRST_I + k) / 12), m: (FIRST_I + k) % 12 }));
 const key = (y: number, m: number) => `${y}-${m}`;
 const dayKey = (y: number, m: number, d: number) => `${y}-${m}-${d}`;
 /** Day number since the epoch, so a drag can span months. */
@@ -57,7 +60,7 @@ export default function Calendar() {
   const [params] = useSearchParams();
   useLayoutEffect(() => {
     const y = Number(params.get('y')), m = Number(params.get('m'));
-    if (params.has('y') && params.has('m') && YEARS.includes(y) && m >= 0 && m <= 11) scrollTo(y, m, false);
+    if (params.has('y') && params.has('m') && m >= 0 && m <= 11 && y * 12 + m >= FIRST_I && y * 12 + m <= LAST_I) scrollTo(y, m, false);
     else scrollTo(NOW.y, NOW.m, false);
   }, []);
 

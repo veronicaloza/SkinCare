@@ -29,8 +29,6 @@ export default function Notes() {
     <main className="screen">
       <TopBar back="/entry" backLabel="Back to today’s entry" title="Add a note" />
       <div className="scroll">
-        <p className="lead">Pick what kind of note it is. That way Clearday can spot patterns in your notes too.</p>
-
         <div role="radiogroup" aria-label="Kind of note" className="grid2" style={{ gap: 8 }}>
           {KINDS.map((x, i) => {
             const on = kind === i;
