@@ -208,7 +208,8 @@ function Trend({ label, value, change, dir, icon }: { label: string; value: stri
 
 /** Each pattern card takes its layer's full colour. Only black text is readable on all four
  *  (red 5.3:1, purple 6.1:1, green 6.5:1, pink 10.9:1), so every line on the card is black. */
-const TINT: Record<Layer, string> = { core: COLORS.core, break: COLORS.break, itch: COLORS.itch, travel: COLORS.travel };
+/** Card fills: brighter, fully saturated versions of the key colours (lightness raised, not faded), so black text reads at 8.1:1 or more. */
+const TINT: Record<Layer, string> = { core: '#FF7A4D', break: '#A796FF', itch: '#FF99DD', travel: '#B2D13C' };
 /** Text colour per card: black on every card. */
 const INK: Record<Layer, string> = { core: '#000', break: '#000', itch: '#000', travel: '#000' };
 
